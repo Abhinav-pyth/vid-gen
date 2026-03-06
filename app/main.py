@@ -23,3 +23,11 @@ app.include_router(projects_router, prefix="/api")
 async def index(request: Request):
     """Serve the main input form."""
     return templates.TemplateResponse("index.html", {"request": request})
+
+
+@app.get("/status/{project_id}", response_class=HTMLResponse)
+async def status_page(request: Request, project_id: str):
+    """Serve the project status page."""
+    return templates.TemplateResponse(
+        "status.html", {"request": request, "project_id": project_id}
+    )

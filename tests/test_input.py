@@ -187,3 +187,54 @@ def test_api_get_nonexistent_project(client):
     """GET /api/projects/{id} returns 404 for missing project."""
     response = client.get("/api/projects/nonexist")
     assert response.status_code == 404
+
+
+# --- Status page tests ---
+
+
+def test_status_page_returns_html(client):
+    """GET /status/{id} returns the status page HTML."""
+    response = client.get("/status/test123")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+
+
+def test_status_page_contains_project_id(client):
+    """Status page contains the project ID."""
+    response = client.get("/status/abc12345")
+    assert "abc12345" in response.text
+
+
+def test_status_page_has_polling_script(client):
+    """Status page includes JavaScript for polling."""
+    response = client.get("/status/test123")
+    html = response.text
+    assert "pollStatus" in html
+    assert "/api/projects/" in html
+
+
+def test_api_project_status_brief(client):
+    """GET /api/projects/{id}/status returns brief status."""
+    # Create a project first
+    create_resp = client.post("/api/projects", json={"story_text": "test"})
+    project_id = create_resp.json()["id"]
+    # Get brief status
+    response = client.get(f"/api/projects/{project_id}/status")
+    assert response.status_code == 200
+    data = response.json()
+    assert "status" in data
+    assert "current_scene" in data
+    assert "total_scenes" in data
+
+
+def test_api_create_project_triggers_background_task(client):
+    """POST /api/projects returns immediately (background task started)."""
+    response = client.post("/api/projects", json={
+        "story_text": "एक छोटी कहानी",
+        "character_prefs": {"style": "cartoon"}
+    })
+    # Should return immediately with pending status
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "pending"
+    assert data["id"]  # Has a project ID
