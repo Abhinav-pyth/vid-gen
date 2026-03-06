@@ -12,7 +12,7 @@ This roadmap delivers a local AI video generation pipeline in three phases. Phas
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation + Core Pipeline** - End-to-end story-to-video with basic image generation and Ken Burns animation
+- [x] **Phase 1: Foundation + Core Pipeline** - End-to-end story-to-video with basic image generation and Ken Burns animation (completed 2026-03-06)
 - [ ] **Phase 2: Audio, Sync, and Interactive UI** - Hindi TTS narration, audio-video sync, subtitles, scene preview/edit, progress feedback
 - [ ] **Phase 3: Advanced Animation + Polish** - WAN 2.2 motion, character consistency, RAG enrichment, YouTube upload, MCP server
 
@@ -74,6 +74,6 @@ Phases execute in numeric order: 1 -> 2 -> 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation + Core Pipeline | 1/3 | In Progress|  |
+| 1. Foundation + Core Pipeline | 3/3 | Complete   | 2026-03-06 |
 | 2. Audio, Sync, and Interactive UI | 0/2 | Not started | - |
 | 3. Advanced Animation + Polish | 0/2 | Not started | - |

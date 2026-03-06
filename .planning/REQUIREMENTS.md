@@ -23,14 +23,14 @@
 
 ### Image Generation
 
-- [ ] **IMAG-01**: System generates character/scene images via ComfyUI + Stable Diffusion per scene
+- [x] **IMAG-01**: System generates character/scene images via ComfyUI + Stable Diffusion per scene
 - [ ] **IMAG-02**: Character consistency maintained across scenes using IP-Adapter/ControlNet reference images
 - [ ] **IMAG-03**: System generates a character reference sheet from user's character description
 - [x] **IMAG-04**: Generated images match Hindi cultural context (clothing, settings, festivals)
 
 ### Animation
 
-- [ ] **ANIM-01**: System applies Ken Burns animation (pan/zoom) to generated images as baseline
+- [x] **ANIM-01**: System applies Ken Burns animation (pan/zoom) to generated images as baseline
 - [ ] **ANIM-02**: System generates full AI motion animation via WAN 2.2 image-to-video in ComfyUI
 - [ ] **ANIM-03**: User can choose animation quality level (Ken Burns draft vs WAN 2.2 full)
 
@@ -43,8 +43,8 @@
 
 ### Video Output
 
-- [ ] **VIDO-01**: System compiles scenes into a single MP4 video (H.264 video, AAC audio) via FFmpeg
-- [ ] **VIDO-02**: Output video is YouTube-compatible (1080p/720p, 30fps minimum)
+- [x] **VIDO-01**: System compiles scenes into a single MP4 video (H.264 video, AAC audio) via FFmpeg
+- [x] **VIDO-02**: Output video is YouTube-compatible (1080p/720p, 30fps minimum)
 - [ ] **VIDO-03**: System supports direct YouTube upload via YouTube Data API v3
 - [ ] **VIDO-04**: System generates YouTube thumbnail from best scene with Hindi title overlay
 
@@ -108,19 +108,19 @@
 | SCEN-02 | Phase 1 | Complete |
 | SCEN-03 | Phase 1 | Complete |
 | SCEN-04 | Phase 2 | Pending |
-| IMAG-01 | Phase 1 | Pending |
+| IMAG-01 | Phase 1 | Complete |
 | IMAG-02 | Phase 3 | Pending |
 | IMAG-03 | Phase 3 | Pending |
 | IMAG-04 | Phase 1 | Complete |
-| ANIM-01 | Phase 1 | Pending |
+| ANIM-01 | Phase 1 | Complete |
 | ANIM-02 | Phase 3 | Pending |
 | ANIM-03 | Phase 3 | Pending |
 | AUDIO-01 | Phase 2 | Pending |
 | AUDIO-02 | Phase 2 | Pending |
 | AUDIO-03 | Phase 2 | Pending |
 | AUDIO-04 | Phase 2 | Pending |
-| VIDO-01 | Phase 1 | Pending |
-| VIDO-02 | Phase 1 | Pending |
+| VIDO-01 | Phase 1 | Complete |
+| VIDO-02 | Phase 1 | Complete |
 | VIDO-03 | Phase 3 | Pending |
 | VIDO-04 | Phase 3 | Pending |
 | ORCH-01 | Phase 1 | Complete |
