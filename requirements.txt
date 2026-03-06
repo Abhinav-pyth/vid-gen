@@ -1,0 +1,15 @@
+fastapi==0.135.1
+uvicorn[standard]
+jinja2
+python-multipart
+httpx
+websocket-client
+aiofiles
+pydantic>=2.0
+Pillow
+numpy
+ffmpeg-python
+ollama
+pydantic-settings
+pytest
+pytest-asyncio
