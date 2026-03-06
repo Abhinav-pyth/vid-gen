@@ -7,18 +7,18 @@
 
 ### Input & UI
 
-- [ ] **INPT-01**: User can input Hindi story text (Devanagari) via a web form textarea
-- [ ] **INPT-02**: User can provide audio script text separately from story text
-- [ ] **INPT-03**: User can specify character design preferences (style, attributes, appearance)
+- [x] **INPT-01**: User can input Hindi story text (Devanagari) via a web form textarea
+- [x] **INPT-02**: User can provide audio script text separately from story text
+- [x] **INPT-03**: User can specify character design preferences (style, attributes, appearance)
 - [ ] **INPT-04**: User can preview generated scenes and re-generate individual scenes before final render
 - [ ] **INPT-05**: User can see real-time progress feedback during the generation pipeline (SSE/WebSocket)
 - [ ] **INPT-06**: User can upload background music or select from bundled royalty-free tracks
 
 ### Scene Planning
 
-- [ ] **SCEN-01**: System uses Ollama (Qwen 3) to auto-decompose Hindi story into visual scenes
-- [ ] **SCEN-02**: Each scene has structured output: description, character positions, emotion, background, camera angle
-- [ ] **SCEN-03**: System generates Stable Diffusion prompts from scene descriptions
+- [x] **SCEN-01**: System uses Ollama (Qwen 3) to auto-decompose Hindi story into visual scenes
+- [x] **SCEN-02**: Each scene has structured output: description, character positions, emotion, background, camera angle
+- [x] **SCEN-03**: System generates Stable Diffusion prompts from scene descriptions
 - [ ] **SCEN-04**: User can edit scene descriptions and prompts before image generation
 
 ### Image Generation
@@ -26,7 +26,7 @@
 - [ ] **IMAG-01**: System generates character/scene images via ComfyUI + Stable Diffusion per scene
 - [ ] **IMAG-02**: Character consistency maintained across scenes using IP-Adapter/ControlNet reference images
 - [ ] **IMAG-03**: System generates a character reference sheet from user's character description
-- [ ] **IMAG-04**: Generated images match Hindi cultural context (clothing, settings, festivals)
+- [x] **IMAG-04**: Generated images match Hindi cultural context (clothing, settings, festivals)
 
 ### Animation
 
@@ -98,20 +98,20 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INPT-01 | Phase 1 | Pending |
-| INPT-02 | Phase 1 | Pending |
-| INPT-03 | Phase 1 | Pending |
+| INPT-01 | Phase 1 | Complete |
+| INPT-02 | Phase 1 | Complete |
+| INPT-03 | Phase 1 | Complete |
 | INPT-04 | Phase 2 | Pending |
 | INPT-05 | Phase 2 | Pending |
 | INPT-06 | Phase 2 | Pending |
-| SCEN-01 | Phase 1 | Pending |
-| SCEN-02 | Phase 1 | Pending |
-| SCEN-03 | Phase 1 | Pending |
+| SCEN-01 | Phase 1 | Complete |
+| SCEN-02 | Phase 1 | Complete |
+| SCEN-03 | Phase 1 | Complete |
 | SCEN-04 | Phase 2 | Pending |
 | IMAG-01 | Phase 1 | Pending |
 | IMAG-02 | Phase 3 | Pending |
 | IMAG-03 | Phase 3 | Pending |
-| IMAG-04 | Phase 1 | Pending |
+| IMAG-04 | Phase 1 | Complete |
 | ANIM-01 | Phase 1 | Pending |
 | ANIM-02 | Phase 3 | Pending |
 | ANIM-03 | Phase 3 | Pending |
