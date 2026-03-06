@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Animated Video Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+            background: #0f0f23;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #ff6b35;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ccc;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        label .hint {
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        textarea, select, input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        textarea:focus, select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        textarea#story_text {
+            min-height: 200px;
+        }
+        select {
+            cursor: pointer;
+            appearance: auto;
+        }
+        .character-section {
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .character-section h3 {
+            color: #ff6b35;
+            margin-bottom: 1rem;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover {
+            background: #e55a2b;
+        }
+        .btn-submit:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        .error-message {
+            color: #ff4444;
+            margin-top: 1rem;
+            display: none;
+        }
+        .color-prefs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hindi Animated Video Generator</h1>
+        <p class="subtitle">हिंदी कहानी से एनिमेटेड वीडियो बनाएं</p>
+
+        <form id="project-form" method="post" action="/api/projects">
+            <div class="form-group">
+                <label for="story_text">
+                    कहानी (Story Text)
+                    <span class="hint">-- हिंदी में अपनी कहानी लिखें</span>
+                </label>
+                <textarea id="story_text" name="story_text" required
+                    placeholder="यहाँ अपनी हिंदी कहानी लिखें...&#10;&#10;उदाहरण: एक छोटे से गाँव में एक बहादुर लड़की रहती थी। दीवाली के दिन उसने एक जादुई दीया पाया..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="audio_script">
+                    Audio Script
+                    <span class="hint">-- narration text (can differ from story)</span>
+                </label>
+                <textarea id="audio_script" name="audio_script"
+                    placeholder="Optional: narration script for the video. If empty, story text is used for narration."></textarea>
+            </div>
+
+            <div class="character-section">
+                <h3>Character Preferences</h3>
+
+                <div class="form-group">
+                    <label for="character_style">Style</label>
+                    <select id="character_style" name="character_style">
+                        <option value="cartoon">Cartoon</option>
+                        <option value="realistic">Realistic</option>
+                        <option value="anime">Anime</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="character_description">
+                        Character Description
+                        <span class="hint">-- describe main characters</span>
+                    </label>
+                    <textarea id="character_description" name="character_description"
+                        rows="3"
+                        placeholder="E.g., A young girl with long black hair wearing a red lehenga, a wise old man with white beard and dhoti..."></textarea>
+                </div>
+
+                <div class="color-prefs">
+                    <div class="form-group">
+                        <label for="primary_color">Primary Color</label>
+                        <input type="text" id="primary_color" name="primary_color"
+                            placeholder="e.g., saffron, red">
+                    </div>
+                    <div class="form-group">
+                        <label for="secondary_color">Secondary Color</label>
+                        <input type="text" id="secondary_color" name="secondary_color"
+                            placeholder="e.g., gold, green">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+                वीडियो बनाना शुरू करें (Start Generating)
+            </button>
+
+            <div class="error-message" id="error-msg"></div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('project-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submit-btn');
+            const errorEl = document.getElementById('error-msg');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            errorEl.style.display = 'none';
+
+            const formData = {
+                story_text: document.getElementById('story_text').value,
+                audio_script: document.getElementById('audio_script').value || null,
+                character_prefs: {
+                    style: document.getElementById('character_style').value,
+                    description: document.getElementById('character_description').value || null,
+                    primary_color: document.getElementById('primary_color').value || null,
+                    secondary_color: document.getElementById('secondary_color').value || null
+                }
+            };
+
+            try {
+                const response = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Failed to create project');
+                }
+
+                const data = await response.json();
+                window.location.href = '/status/' + data.id;
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'वीडियो बनाना शुरू करें (Start Generating)';
+            }
+        });
+    </script>
+</body>
+</html>

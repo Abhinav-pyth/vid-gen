@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -7,12 +10,14 @@ from app.services.health import router as health_router
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
 
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-templates = Jinja2Templates(directory="app/templates")
+BASE_DIR = Path(__file__).resolve().parent
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 app.include_router(health_router, prefix="/api")
 
 
-@app.get("/")
-async def root():
-    return {"message": "MCP RAG AI Pipeline", "status": "running"}
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request):
+    """Serve the main input form."""
+    return templates.TemplateResponse("index.html", {"request": request})
