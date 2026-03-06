@@ -50,10 +50,10 @@
 
 ### Orchestration
 
-- [ ] **ORCH-01**: Local n8n instance orchestrates the multi-step generation pipeline
+- [x] **ORCH-01**: Local n8n instance orchestrates the multi-step generation pipeline
 - [ ] **ORCH-02**: n8n workflows handle: scene planning → image gen → animation → audio → video compilation
 - [ ] **ORCH-03**: n8n MCP server exposes workflows as tools for AI agents (Claude Desktop, etc.)
-- [ ] **ORCH-04**: GPU VRAM is managed sequentially — only one GPU-heavy service runs at a time
+- [x] **ORCH-04**: GPU VRAM is managed sequentially — only one GPU-heavy service runs at a time
 
 ### RAG & Data
 
@@ -63,10 +63,10 @@
 
 ### Infrastructure
 
-- [ ] **INFR-01**: All AI services run locally — no cloud API dependencies
-- [ ] **INFR-02**: Docker Compose setup for all services (FastAPI, n8n, Ollama, ComfyUI)
-- [ ] **INFR-03**: Health-check endpoint validates all services are running
-- [ ] **INFR-04**: Environment config via .env file (model paths, ports, settings)
+- [x] **INFR-01**: All AI services run locally — no cloud API dependencies
+- [x] **INFR-02**: Docker Compose setup for all services (FastAPI, n8n, Ollama, ComfyUI)
+- [x] **INFR-03**: Health-check endpoint validates all services are running
+- [x] **INFR-04**: Environment config via .env file (model paths, ports, settings)
 
 ## v2 Requirements
 
@@ -123,17 +123,17 @@
 | VIDO-02 | Phase 1 | Pending |
 | VIDO-03 | Phase 3 | Pending |
 | VIDO-04 | Phase 3 | Pending |
-| ORCH-01 | Phase 1 | Pending |
+| ORCH-01 | Phase 1 | Complete |
 | ORCH-02 | Phase 2 | Pending |
 | ORCH-03 | Phase 3 | Pending |
-| ORCH-04 | Phase 1 | Pending |
+| ORCH-04 | Phase 1 | Complete |
 | RAG-01 | Phase 3 | Pending |
 | RAG-02 | Phase 3 | Pending |
 | RAG-03 | Phase 3 | Pending |
-| INFR-01 | Phase 1 | Pending |
-| INFR-02 | Phase 1 | Pending |
-| INFR-03 | Phase 1 | Pending |
-| INFR-04 | Phase 1 | Pending |
+| INFR-01 | Phase 1 | Complete |
+| INFR-02 | Phase 1 | Complete |
+| INFR-03 | Phase 1 | Complete |
+| INFR-04 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 35 total
