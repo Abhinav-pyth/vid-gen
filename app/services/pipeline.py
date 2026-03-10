@@ -1,7 +1,8 @@
-"""Pipeline orchestrator: story -> scenes -> images -> animation -> video."""
+"""Pipeline orchestrator: story -> scenes -> images -> animation -> audio -> video."""
 
 import asyncio
 import logging
+import os
 from typing import Optional
 
 from app.config import settings
@@ -10,6 +11,10 @@ from app.services.scene_planner import plan_scenes
 from app.services.comfyui import generate_scene_image
 from app.services.animation import animate_scene
 from app.services.video import compile_video
+from app.services.tts import TTSService
+from app.services.audio_mixer import mix_with_ducking, concatenate_audio
+from app.services.subtitles import create_subtitles, SubtitleSegment, burn_subtitles
+from app.services.progress import broadcaster
 
 logger = logging.getLogger(__name__)
 
@@ -23,15 +28,18 @@ async def run_pipeline(
 ) -> str:
     """Run the full video generation pipeline.
 
-    Stages: scene planning -> image generation -> animation -> compilation.
+    Stages: planning -> generating -> animating -> narrating -> mixing -> compiling.
     GPU resources are used sequentially (Ollama first, then ComfyUI).
 
     Returns the path to the final video.
     """
+    workspace = settings.workspace_dir
+
     try:
         # Stage 1: Scene Planning (Ollama GPU)
         logger.info("[%s] Stage 1: Scene planning", project_id)
         update_project(project_id, {"status": JobStatus.PLANNING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "planning", "status": "planning", "progress": 0, "message": "Planning scenes..."})
 
         scenes = await plan_scenes(
             story_text=story_text,
@@ -48,9 +56,10 @@ async def run_pipeline(
 
         logger.info("[%s] Planned %d scenes", project_id, scene_count)
 
-        # Stage 2: Image Generation (ComfyUI GPU - sequential after Ollama)
+        # Stage 2: Image Generation (ComfyUI GPU)
         logger.info("[%s] Stage 2: Image generation", project_id)
         update_project(project_id, {"status": JobStatus.GENERATING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "generating", "status": "generating", "progress": 15, "message": "Generating images..."})
 
         for i, scene in enumerate(scenes, start=1):
             logger.info("[%s] Generating image for scene %d/%d", project_id, i, scene_count)
@@ -64,34 +73,98 @@ async def run_pipeline(
                 seed=i * 1000 + 42,
             )
 
-        # Stage 3: Ken Burns Animation (CPU-bound FFmpeg)
-        logger.info("[%s] Stage 3: Animation", project_id)
-        update_project(project_id, {"status": JobStatus.ANIMATING.value}, db_path)
+        # Stage 3: Narration (TTS - before animation so audio drives duration)
+        logger.info("[%s] Stage 3: Narrating", project_id)
+        update_project(project_id, {"status": JobStatus.NARRATING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "narrating", "status": "narrating", "progress": 35, "message": "Generating narration..."})
 
-        for i in range(1, scene_count + 1):
-            logger.info("[%s] Animating scene %d/%d", project_id, i, scene_count)
+        tts = TTSService(
+            model_path=getattr(settings, "tts_model_path", "models/kokoro-v1.0.onnx"),
+            voices_path=getattr(settings, "tts_voices_path", "models/voices-v1.0.bin"),
+        )
+
+        audio_dir = os.path.join(workspace, project_id, "audio")
+        os.makedirs(audio_dir, exist_ok=True)
+
+        scene_audio_paths = []
+        scene_durations = []
+        for i, scene in enumerate(scenes, start=1):
+            narration_text = scene.get("narration", "") or scene.get("description", "")
+            audio_path = os.path.join(audio_dir, f"scene_{i}.wav")
+            duration = await tts.generate_scene_audio(narration_text, audio_path)
+            scene_audio_paths.append(audio_path)
+            scene_durations.append(duration)
+
+        # Stage 4: Animation (duration driven by audio)
+        logger.info("[%s] Stage 4: Animation", project_id)
+        update_project(project_id, {"status": JobStatus.ANIMATING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "animating", "status": "animating", "progress": 50, "message": "Animating scenes..."})
+
+        for i, dur in enumerate(scene_durations, start=1):
+            logger.info("[%s] Animating scene %d/%d (%.1fs)", project_id, i, scene_count, dur)
+            anim_duration = max(dur, 3.0)  # minimum 3s animation
             await animate_scene(
                 project_id=project_id,
                 scene_index=i,
+                duration=anim_duration,
             )
 
-        # Stage 4: Video Compilation (CPU-bound FFmpeg)
-        logger.info("[%s] Stage 4: Video compilation", project_id)
+        # Stage 5: Audio Mixing
+        logger.info("[%s] Stage 5: Mixing", project_id)
+        update_project(project_id, {"status": JobStatus.MIXING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "mixing", "status": "mixing", "progress": 70, "message": "Mixing audio..."})
+
+        # Concatenate all scene audio
+        full_narration_path = os.path.join(audio_dir, "narration_full.wav")
+        concatenate_audio(scene_audio_paths, full_narration_path)
+
+        # Mix with background music if available
+        final_audio_path = full_narration_path
+        music_dir = os.path.join(workspace, project_id, "music")
+        if os.path.isdir(music_dir):
+            music_files = [f for f in os.listdir(music_dir) if f.endswith((".mp3", ".wav", ".ogg", ".m4a"))]
+            if music_files:
+                music_path = os.path.join(music_dir, music_files[0])
+                mixed_path = os.path.join(audio_dir, "mixed_final.wav")
+                mix_with_ducking(full_narration_path, music_path, mixed_path)
+                final_audio_path = mixed_path
+
+        # Generate subtitles
+        segments = []
+        cumulative = 0.0
+        for i, scene in enumerate(scenes):
+            text = scene.get("narration", "") or scene.get("description", "")
+            dur = scene_durations[i]
+            segments.append(SubtitleSegment(start=cumulative, end=cumulative + dur, text=text))
+            cumulative += dur
+
+        subs = create_subtitles(segments)
+        ass_path = os.path.join(workspace, project_id, "subtitles.ass")
+        subs.save(ass_path)
+
+        # Stage 6: Compilation
+        logger.info("[%s] Stage 6: Video compilation", project_id)
         update_project(project_id, {"status": JobStatus.COMPILING.value}, db_path)
+        broadcaster.emit(project_id, {"stage": "compiling", "status": "compiling", "progress": 85, "message": "Compiling final video..."})
 
         output_path = await compile_video(
             project_id=project_id,
             scene_count=scene_count,
         )
 
+        # Burn subtitles into video
+        subtitled_path = os.path.join(workspace, project_id, "output", "final_subtitled.mp4")
+        burn_subtitles(output_path, ass_path, subtitled_path)
+
         # Done
         update_project(project_id, {
             "status": JobStatus.COMPLETED.value,
-            "output_path": output_path,
+            "output_path": subtitled_path,
         }, db_path)
 
-        logger.info("[%s] Pipeline complete: %s", project_id, output_path)
-        return output_path
+        broadcaster.emit(project_id, {"stage": "completed", "status": "completed", "progress": 100, "message": "Video complete!"})
+        logger.info("[%s] Pipeline complete: %s", project_id, subtitled_path)
+        return subtitled_path
 
     except Exception as e:
         logger.error("[%s] Pipeline failed: %s", project_id, str(e))
@@ -99,6 +172,7 @@ async def run_pipeline(
             "status": JobStatus.FAILED.value,
             "error": str(e),
         }, db_path)
+        broadcaster.emit(project_id, {"stage": "failed", "status": "failed", "progress": 0, "message": str(e)})
         raise
 
 
