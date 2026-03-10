@@ -19,6 +19,8 @@ class JobStatus(str, Enum):
     PLANNING = "planning"
     GENERATING = "generating"
     ANIMATING = "animating"
+    NARRATING = "narrating"
+    MIXING = "mixing"
     COMPILING = "compiling"
     COMPLETED = "completed"
     FAILED = "failed"

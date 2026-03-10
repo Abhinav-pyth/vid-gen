@@ -70,6 +70,52 @@ async def get_project_status_brief(project_id: str):
     }
 
 
+@router.get("/projects/{project_id}/scenes")
+async def get_scenes(project_id: str):
+    """Return all scenes for a project with image paths."""
+    init_db()
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    scenes = project.scenes or []
+    for i, scene in enumerate(scenes):
+        scene["image_path"] = f"/workspace/{project_id}/images/scene_{i}.png"
+    return scenes
+
+
+@router.patch("/projects/{project_id}/scenes/{scene_idx}")
+async def update_scene(project_id: str, scene_idx: int, body: dict):
+    """Update a scene's description and/or sd_prompt."""
+    init_db()
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    scenes = project.scenes or []
+    if scene_idx < 0 or scene_idx >= len(scenes):
+        raise HTTPException(status_code=404, detail="Scene not found")
+    if "description" in body:
+        scenes[scene_idx]["description"] = body["description"]
+    if "sd_prompt" in body:
+        scenes[scene_idx]["sd_prompt"] = body["sd_prompt"]
+    update_project(project_id, {"scenes": scenes})
+    return scenes[scene_idx]
+
+
+@router.post("/projects/{project_id}/scenes/{scene_idx}/regenerate", status_code=202)
+async def regenerate_scene_endpoint(project_id: str, scene_idx: int):
+    """Re-generate image and animation for a single scene."""
+    init_db()
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    scenes = project.scenes or []
+    if scene_idx < 0 or scene_idx >= len(scenes):
+        raise HTTPException(status_code=404, detail="Scene not found")
+    from app.services.pipeline import regenerate_scene
+    asyncio.create_task(regenerate_scene(project_id, scene_idx))
+    return {"status": "regenerating", "scene_idx": scene_idx}
+
+
 ALLOWED_AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".m4a"}
 MAX_UPLOAD_SIZE = 50 * 1024 * 1024  # 50MB
 

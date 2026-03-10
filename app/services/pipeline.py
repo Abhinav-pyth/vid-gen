@@ -5,7 +5,7 @@ import logging
 from typing import Optional
 
 from app.config import settings
-from app.models import JobStatus, update_project
+from app.models import JobStatus, get_project, update_project
 from app.services.scene_planner import plan_scenes
 from app.services.comfyui import generate_scene_image
 from app.services.animation import animate_scene
@@ -100,6 +100,36 @@ async def run_pipeline(
             "error": str(e),
         }, db_path)
         raise
+
+
+async def regenerate_scene(
+    project_id: str,
+    scene_idx: int,
+    db_path: Optional[str] = None,
+) -> None:
+    """Re-generate image and animation for a single scene."""
+    try:
+        project = get_project(project_id, db_path)
+        if not project or not project.scenes:
+            raise ValueError(f"Project {project_id} has no scenes")
+        scene = project.scenes[scene_idx]
+
+        await generate_scene_image(
+            project_id=project_id,
+            scene_index=scene_idx + 1,
+            sd_prompt=scene.get("sd_prompt", ""),
+            negative_prompt="ugly, blurry, low quality, deformed, nsfw",
+            seed=scene_idx * 1000 + 99,
+        )
+
+        await animate_scene(
+            project_id=project_id,
+            scene_index=scene_idx + 1,
+        )
+
+        logger.info("[%s] Scene %d regenerated", project_id, scene_idx)
+    except Exception as e:
+        logger.error("[%s] Scene %d regeneration failed: %s", project_id, scene_idx, str(e))
 
 
 async def run_pipeline_background(
