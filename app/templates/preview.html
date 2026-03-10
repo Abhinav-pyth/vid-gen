@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scene Preview - Hindi Video Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+            background: #0f0f23; color: #e0e0e0; min-height: 100vh; padding: 2rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #ff6b35; margin-bottom: 0.5rem; }
+        .project-id { color: #888; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .scenes-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem; margin-bottom: 2rem;
+        }
+        .scene-card {
+            background: #1a1a2e; border: 1px solid #333; border-radius: 8px;
+            padding: 1rem; position: relative;
+        }
+        .scene-card h3 { color: #ff6b35; margin-bottom: 0.75rem; }
+        .scene-card img {
+            width: 100%; border-radius: 4px; margin-bottom: 0.75rem;
+            background: #16213e; min-height: 200px;
+        }
+        .field { margin-bottom: 0.5rem; }
+        .field-label { font-size: 0.8rem; color: #888; margin-bottom: 0.25rem; }
+        .field-value { font-size: 0.9rem; }
+        .sd-prompt {
+            background: #0f0f23; padding: 0.5rem; border-radius: 4px;
+            font-family: monospace; font-size: 0.8rem; color: #aaa; word-break: break-word;
+        }
+        .edit-form { display: none; margin-top: 0.75rem; }
+        .edit-form textarea, .edit-form input {
+            width: 100%; padding: 0.5rem; background: #0f0f23; border: 1px solid #444;
+            border-radius: 4px; color: #e0e0e0; font-family: inherit; margin-bottom: 0.5rem;
+            resize: vertical;
+        }
+        .btn {
+            padding: 0.5rem 1rem; border: none; border-radius: 4px;
+            cursor: pointer; font-family: inherit; font-size: 0.85rem; margin-right: 0.5rem;
+        }
+        .btn-edit { background: #2196f3; color: white; }
+        .btn-regen { background: #9c27b0; color: white; }
+        .btn-save { background: #4caf50; color: white; }
+        .btn-cancel { background: #666; color: white; }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35, #ffd700);
+            color: #0f0f23; font-weight: 600; padding: 0.75rem 2rem; font-size: 1rem;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .spinner-inline {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid #333; border-top: 2px solid #ff6b35;
+            border-radius: 50%; animation: spin 1s linear infinite;
+            vertical-align: middle; margin-left: 0.5rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .actions-bar {
+            display: flex; align-items: center; gap: 1rem;
+            margin-bottom: 2rem; flex-wrap: wrap;
+        }
+        .music-select { margin-bottom: 2rem; }
+        .music-select select, .music-select input[type="file"] {
+            padding: 0.5rem; background: #1a1a2e; border: 1px solid #444;
+            border-radius: 4px; color: #e0e0e0;
+        }
+        .back-link { display: inline-block; margin-top: 1rem; color: #ff6b35; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Scene Preview</h1>
+        <p class="project-id">Project: {{ project_id }}</p>
+
+        <div class="music-select">
+            <label class="field-label">Background Music:</label><br>
+            <select id="music-track">
+                <option value="">None</option>
+            </select>
+            <span style="margin: 0 0.5rem; color: #888;">or</span>
+            <input type="file" id="music-upload" accept=".mp3,.wav,.ogg,.m4a">
+        </div>
+
+        <div class="scenes-grid" id="scenes-grid"></div>
+
+        <div class="actions-bar">
+            <button class="btn btn-primary" id="btn-render" onclick="startRender()">
+                Proceed to Final Render
+            </button>
+            <span id="render-status"></span>
+        </div>
+
+        <a href="/status/{{ project_id }}" class="back-link">View Status Page</a>
+        <span style="margin: 0 0.5rem; color: #444;">|</span>
+        <a href="/" class="back-link">New Project</a>
+    </div>
+
+    <script>
+        const projectId = "{{ project_id }}";
+
+        async function loadScenes() {
+            const resp = await fetch(`/api/projects/${projectId}/scenes`);
+            if (!resp.ok) return;
+            const scenes = await resp.json();
+            const grid = document.getElementById('scenes-grid');
+            grid.innerHTML = '';
+            scenes.forEach((scene, idx) => {
+                const card = document.createElement('div');
+                card.className = 'scene-card';
+                card.id = `scene-${idx}`;
+                card.innerHTML = `
+                    <h3>Scene ${idx + 1}</h3>
+                    <img src="${scene.image_path}" alt="Scene ${idx + 1}" onerror="this.style.display='none'">
+                    <div class="field">
+                        <div class="field-label">Description</div>
+                        <div class="field-value" id="desc-${idx}">${scene.description || ''}</div>
+                    </div>
+                    <div class="field">
+                        <div class="field-label">SD Prompt</div>
+                        <div class="sd-prompt" id="prompt-${idx}">${scene.sd_prompt || ''}</div>
+                    </div>
+                    <div style="margin-top: 0.75rem;">
+                        <button class="btn btn-edit" onclick="toggleEdit(${idx})">Edit</button>
+                        <button class="btn btn-regen" id="regen-btn-${idx}" onclick="regenerateScene(${idx})">Regenerate</button>
+                    </div>
+                    <div class="edit-form" id="edit-form-${idx}">
+                        <textarea id="edit-desc-${idx}" rows="3" placeholder="Description">${scene.description || ''}</textarea>
+                        <input id="edit-prompt-${idx}" placeholder="SD Prompt" value="${scene.sd_prompt || ''}">
+                        <button class="btn btn-save" onclick="saveEdit(${idx})">Save</button>
+                        <button class="btn btn-cancel" onclick="toggleEdit(${idx})">Cancel</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleEdit(idx) {
+            const form = document.getElementById(`edit-form-${idx}`);
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function saveEdit(idx) {
+            const desc = document.getElementById(`edit-desc-${idx}`).value;
+            const prompt = document.getElementById(`edit-prompt-${idx}`).value;
+            const resp = await fetch(`/api/projects/${projectId}/scenes/${idx}`, {
+                method: 'PATCH',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({description: desc, sd_prompt: prompt}),
+            });
+            if (resp.ok) {
+                document.getElementById(`desc-${idx}`).textContent = desc;
+                document.getElementById(`prompt-${idx}`).textContent = prompt;
+                toggleEdit(idx);
+            }
+        }
+
+        async function regenerateScene(idx) {
+            const btn = document.getElementById(`regen-btn-${idx}`);
+            btn.disabled = true;
+            btn.innerHTML = 'Regenerating<span class="spinner-inline"></span>';
+            await fetch(`/api/projects/${projectId}/scenes/${idx}/regenerate`, {method: 'POST'});
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.textContent = 'Regenerate';
+                loadScenes();
+            }, 10000);
+        }
+
+        async function loadMusicTracks() {
+            const resp = await fetch('/api/music/tracks');
+            if (!resp.ok) return;
+            const tracks = await resp.json();
+            const sel = document.getElementById('music-track');
+            tracks.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.path;
+                opt.textContent = t.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        async function startRender() {
+            const btn = document.getElementById('btn-render');
+            btn.disabled = true;
+            document.getElementById('render-status').innerHTML = 'Starting render<span class="spinner-inline"></span>';
+
+            // Upload music if file selected
+            const fileInput = document.getElementById('music-upload');
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                await fetch(`/api/projects/${projectId}/music`, {method: 'POST', body: formData});
+            }
+
+            window.location.href = `/status/${projectId}`;
+        }
+
+        loadScenes();
+        loadMusicTracks();
+    </script>
+</body>
+</html>

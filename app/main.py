@@ -14,6 +14,7 @@ app = FastAPI(title=settings.app_name, debug=settings.debug)
 
 BASE_DIR = Path(__file__).resolve().parent
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+app.mount("/workspace", StaticFiles(directory=settings.workspace_dir), name="workspace")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 app.include_router(health_router, prefix="/api")
@@ -32,4 +33,12 @@ async def status_page(request: Request, project_id: str):
     """Serve the project status page."""
     return templates.TemplateResponse(
         "status.html", {"request": request, "project_id": project_id}
+    )
+
+
+@app.get("/preview/{project_id}", response_class=HTMLResponse)
+async def preview_page(request: Request, project_id: str):
+    """Serve the scene preview and edit page."""
+    return templates.TemplateResponse(
+        "preview.html", {"request": request, "project_id": project_id}
     )

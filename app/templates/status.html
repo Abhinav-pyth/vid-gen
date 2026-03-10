@@ -8,135 +8,69 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
-            background: #0f0f23;
-            color: #e0e0e0;
-            min-height: 100vh;
-            padding: 2rem;
+            background: #0f0f23; color: #e0e0e0; min-height: 100vh; padding: 2rem;
         }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        h1 {
-            color: #ff6b35;
-            margin-bottom: 0.5rem;
-        }
-        .project-id {
-            color: #888;
-            font-size: 0.9rem;
-            margin-bottom: 2rem;
-        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #ff6b35; margin-bottom: 0.5rem; }
+        .project-id { color: #888; font-size: 0.9rem; margin-bottom: 2rem; }
         .status-card {
-            background: #1a1a2e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            background: #1a1a2e; border: 1px solid #333; border-radius: 8px;
+            padding: 1.5rem; margin-bottom: 1.5rem;
         }
-        .status-label {
-            font-size: 0.85rem;
-            color: #888;
-            text-transform: uppercase;
-            margin-bottom: 0.5rem;
-        }
-        .status-value {
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
+        .status-label { font-size: 0.85rem; color: #888; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .status-value { font-size: 1.5rem; font-weight: 600; }
         .status-pending { color: #ffd700; }
         .status-planning { color: #00bcd4; }
         .status-generating { color: #ff9800; }
         .status-animating { color: #9c27b0; }
+        .status-narrating { color: #e91e63; }
+        .status-mixing { color: #00bfa5; }
         .status-compiling { color: #2196f3; }
         .status-completed { color: #4caf50; }
         .status-failed { color: #f44336; }
         .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: #333;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 1rem;
+            width: 100%; height: 8px; background: #333; border-radius: 4px;
+            overflow: hidden; margin-top: 1rem;
         }
         .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ff6b35, #ffd700);
-            border-radius: 4px;
-            transition: width 0.5s ease;
+            height: 100%; background: linear-gradient(90deg, #ff6b35, #ffd700);
+            border-radius: 4px; transition: width 0.5s ease;
         }
-        .scenes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
+        .stage-message { margin-top: 0.75rem; color: #aaa; font-size: 0.9rem; }
+        .stages-track {
+            display: flex; justify-content: space-between; margin-top: 1rem;
+            padding: 0.5rem 0; flex-wrap: wrap; gap: 0.25rem;
         }
-        .scene-card {
-            background: #16213e;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 1rem;
+        .stage-dot {
+            text-align: center; font-size: 0.7rem; color: #555; padding: 0.25rem 0.5rem;
+            border-radius: 4px; background: #16213e;
         }
-        .scene-card h4 {
-            color: #ff6b35;
-            margin-bottom: 0.5rem;
-        }
-        .scene-card .field {
-            margin-bottom: 0.5rem;
-        }
-        .scene-card .field-label {
-            font-size: 0.8rem;
-            color: #888;
-        }
-        .scene-card .field-value {
-            font-size: 0.9rem;
-        }
-        .scene-card .sd-prompt {
-            background: #0f0f23;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-family: monospace;
-            font-size: 0.8rem;
-            color: #aaa;
-            word-break: break-word;
-        }
+        .stage-dot.active { color: #ff6b35; background: #2a1a0e; font-weight: 600; }
+        .stage-dot.done { color: #4caf50; background: #1a2e1a; }
         .error-box {
-            background: #2d1515;
-            border: 1px solid #f44336;
-            border-radius: 8px;
-            padding: 1rem;
-            color: #ff6b6b;
-            margin-top: 1rem;
+            background: #2d1515; border: 1px solid #f44336; border-radius: 8px;
+            padding: 1rem; color: #ff6b6b; margin-top: 1rem;
         }
-        .back-link {
-            display: inline-block;
-            margin-top: 1.5rem;
-            color: #ff6b35;
-            text-decoration: none;
+        .result-box {
+            background: #1a2e1a; border: 1px solid #4caf50; border-radius: 8px;
+            padding: 1.5rem; margin-top: 1rem; text-align: center;
         }
-        .back-link:hover {
-            text-decoration: underline;
+        .result-box a {
+            color: #4caf50; text-decoration: none; font-weight: 600; font-size: 1.1rem;
         }
+        .result-box a:hover { text-decoration: underline; }
+        .back-link { display: inline-block; margin-top: 1.5rem; color: #ff6b35; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
         .spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 2px solid #333;
-            border-top: 2px solid #ff6b35;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 0.5rem;
-            vertical-align: middle;
+            display: inline-block; width: 20px; height: 20px;
+            border: 2px solid #333; border-top: 2px solid #ff6b35;
+            border-radius: 50%; animation: spin 1s linear infinite;
+            margin-right: 0.5rem; vertical-align: middle;
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -148,23 +82,34 @@
             <div class="status-label">Status</div>
             <div class="status-value" id="status-text">
                 <span class="spinner" id="spinner"></span>
-                <span id="status-label">Loading...</span>
+                <span id="status-label">Connecting...</span>
             </div>
             <div class="progress-bar">
                 <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
             </div>
-            <p style="margin-top: 0.5rem; color: #888; font-size: 0.9rem;">
-                Scene <span id="current-scene">0</span> of <span id="total-scenes">0</span>
-            </p>
+            <div class="stage-message" id="stage-message"></div>
+            <div class="stages-track" id="stages-track">
+                <span class="stage-dot" data-stage="planning">Planning</span>
+                <span class="stage-dot" data-stage="generating">Generating</span>
+                <span class="stage-dot" data-stage="narrating">Narrating</span>
+                <span class="stage-dot" data-stage="animating">Animating</span>
+                <span class="stage-dot" data-stage="mixing">Mixing</span>
+                <span class="stage-dot" data-stage="compiling">Compiling</span>
+                <span class="stage-dot" data-stage="completed">Done</span>
+            </div>
         </div>
 
         <div id="error-section" style="display: none;">
             <div class="error-box" id="error-text"></div>
         </div>
 
-        <div id="scenes-section" style="display: none;">
-            <h2 style="margin-bottom: 1rem;">Scenes</h2>
-            <div class="scenes-grid" id="scenes-grid"></div>
+        <div id="result-section" style="display: none;">
+            <div class="result-box">
+                <p style="margin-bottom: 0.5rem;">Video generation complete!</p>
+                <a id="preview-link" href="#">View Scene Preview</a>
+                <span style="margin: 0 0.5rem; color: #666;">|</span>
+                <a id="download-link" href="#" download>Download Video</a>
+            </div>
         </div>
 
         <a href="/" class="back-link">&#8592; New Project</a>
@@ -172,92 +117,103 @@
 
     <script>
         const projectId = "{{ project_id }}";
-        let polling = true;
+        const stageOrder = ['planning', 'generating', 'narrating', 'animating', 'mixing', 'compiling', 'completed'];
+        let useSSE = true;
 
-        function updateUI(data) {
+        function updateStageTrack(currentStage) {
+            const dots = document.querySelectorAll('.stage-dot');
+            const currentIdx = stageOrder.indexOf(currentStage);
+            dots.forEach(dot => {
+                const stage = dot.getAttribute('data-stage');
+                const idx = stageOrder.indexOf(stage);
+                dot.classList.remove('active', 'done');
+                if (idx < currentIdx) dot.classList.add('done');
+                else if (idx === currentIdx) dot.classList.add('active');
+            });
+        }
+
+        function handleEvent(data) {
             const statusLabel = document.getElementById('status-label');
             const spinner = document.getElementById('spinner');
             const progressFill = document.getElementById('progress-fill');
-            const currentScene = document.getElementById('current-scene');
-            const totalScenes = document.getElementById('total-scenes');
+            const stageMessage = document.getElementById('stage-message');
 
-            // Update status
-            statusLabel.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
-            statusLabel.className = 'status-' + data.status;
+            const status = data.status || data.stage || '';
+            statusLabel.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+            statusLabel.className = 'status-' + status;
 
-            // Update progress
-            currentScene.textContent = data.current_scene || 0;
-            totalScenes.textContent = data.total_scenes || 0;
-            if (data.total_scenes > 0) {
-                const pct = Math.round((data.current_scene / data.total_scenes) * 100);
-                progressFill.style.width = pct + '%';
+            if (data.progress !== undefined) {
+                progressFill.style.width = data.progress + '%';
             }
 
-            // Show/hide spinner
-            if (['completed', 'failed'].includes(data.status)) {
+            if (data.message) {
+                stageMessage.textContent = data.message;
+            }
+
+            updateStageTrack(data.stage || status);
+
+            if (status === 'completed') {
                 spinner.style.display = 'none';
-                polling = false;
+                document.getElementById('result-section').style.display = 'block';
+                document.getElementById('preview-link').href = `/preview/${projectId}`;
+                return true;
             }
-
-            // Show error
-            if (data.error) {
+            if (status === 'failed') {
+                spinner.style.display = 'none';
                 document.getElementById('error-section').style.display = 'block';
-                document.getElementById('error-text').textContent = data.error;
+                document.getElementById('error-text').textContent = data.message || 'Pipeline failed';
+                return true;
             }
+            return false;
+        }
 
-            // Show scenes
-            if (data.scenes && data.scenes.length > 0) {
-                document.getElementById('scenes-section').style.display = 'block';
-                const grid = document.getElementById('scenes-grid');
-                grid.innerHTML = '';
-                data.scenes.forEach(scene => {
-                    const card = document.createElement('div');
-                    card.className = 'scene-card';
-                    card.innerHTML = `
-                        <h4>Scene ${scene.id}</h4>
-                        <div class="field">
-                            <div class="field-label">Description</div>
-                            <div class="field-value">${scene.description}</div>
-                        </div>
-                        <div class="field">
-                            <div class="field-label">Emotion</div>
-                            <div class="field-value">${scene.emotion}</div>
-                        </div>
-                        <div class="field">
-                            <div class="field-label">Camera</div>
-                            <div class="field-value">${scene.camera_angle}</div>
-                        </div>
-                        <div class="field">
-                            <div class="field-label">Narration</div>
-                            <div class="field-value">${scene.narration}</div>
-                        </div>
-                        <div class="field">
-                            <div class="field-label">SD Prompt</div>
-                            <div class="sd-prompt">${scene.sd_prompt}</div>
-                        </div>
-                    `;
-                    grid.appendChild(card);
-                });
+        function connectSSE() {
+            if (!useSSE) return;
+            try {
+                const evtSource = new EventSource(`/api/projects/${projectId}/progress`);
+                evtSource.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (handleEvent(data)) {
+                        evtSource.close();
+                    }
+                };
+                evtSource.onerror = function() {
+                    evtSource.close();
+                    // Fallback to polling
+                    useSSE = false;
+                    pollStatus();
+                };
+            } catch (e) {
+                useSSE = false;
+                pollStatus();
             }
         }
 
         async function pollStatus() {
-            if (!polling) return;
             try {
-                const response = await fetch('/api/projects/' + projectId);
-                if (response.ok) {
-                    const data = await response.json();
-                    updateUI(data);
+                const resp = await fetch(`/api/projects/${projectId}/status`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const done = handleEvent({
+                        stage: data.status,
+                        status: data.status,
+                        message: `Processing scene ${data.current_scene} of ${data.total_scenes}`,
+                        progress: data.total_scenes > 0 ? Math.round((data.current_scene / data.total_scenes) * 100) : 0,
+                    });
+                    if (data.error) {
+                        document.getElementById('error-section').style.display = 'block';
+                        document.getElementById('error-text').textContent = data.error;
+                    }
+                    if (!done) {
+                        setTimeout(pollStatus, 2000);
+                    }
                 }
             } catch (e) {
-                console.error('Poll error:', e);
-            }
-            if (polling) {
-                setTimeout(pollStatus, 2000);
+                setTimeout(pollStatus, 3000);
             }
         }
 
-        pollStatus();
+        connectSSE();
     </script>
 </body>
 </html>
