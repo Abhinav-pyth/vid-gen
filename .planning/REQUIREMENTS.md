@@ -10,8 +10,8 @@
 - [x] **INPT-01**: User can input Hindi story text (Devanagari) via a web form textarea
 - [x] **INPT-02**: User can provide audio script text separately from story text
 - [x] **INPT-03**: User can specify character design preferences (style, attributes, appearance)
-- [ ] **INPT-04**: User can preview generated scenes and re-generate individual scenes before final render
-- [ ] **INPT-05**: User can see real-time progress feedback during the generation pipeline (SSE/WebSocket)
+- [x] **INPT-04**: User can preview generated scenes and re-generate individual scenes before final render
+- [x] **INPT-05**: User can see real-time progress feedback during the generation pipeline (SSE/WebSocket)
 - [x] **INPT-06**: User can upload background music or select from bundled royalty-free tracks
 
 ### Scene Planning
@@ -19,7 +19,7 @@
 - [x] **SCEN-01**: System uses Ollama (Qwen 3) to auto-decompose Hindi story into visual scenes
 - [x] **SCEN-02**: Each scene has structured output: description, character positions, emotion, background, camera angle
 - [x] **SCEN-03**: System generates Stable Diffusion prompts from scene descriptions
-- [ ] **SCEN-04**: User can edit scene descriptions and prompts before image generation
+- [x] **SCEN-04**: User can edit scene descriptions and prompts before image generation
 
 ### Image Generation
 
@@ -51,7 +51,7 @@
 ### Orchestration
 
 - [x] **ORCH-01**: Local n8n instance orchestrates the multi-step generation pipeline
-- [ ] **ORCH-02**: n8n workflows handle: scene planning → image gen → animation → audio → video compilation
+- [x] **ORCH-02**: n8n workflows handle: scene planning → image gen → animation → audio → video compilation
 - [ ] **ORCH-03**: n8n MCP server exposes workflows as tools for AI agents (Claude Desktop, etc.)
 - [x] **ORCH-04**: GPU VRAM is managed sequentially — only one GPU-heavy service runs at a time
 
@@ -101,13 +101,13 @@
 | INPT-01 | Phase 1 | Complete |
 | INPT-02 | Phase 1 | Complete |
 | INPT-03 | Phase 1 | Complete |
-| INPT-04 | Phase 2 | Pending |
-| INPT-05 | Phase 2 | Pending |
+| INPT-04 | Phase 2 | Complete |
+| INPT-05 | Phase 2 | Complete |
 | INPT-06 | Phase 2 | Complete |
 | SCEN-01 | Phase 1 | Complete |
 | SCEN-02 | Phase 1 | Complete |
 | SCEN-03 | Phase 1 | Complete |
-| SCEN-04 | Phase 2 | Pending |
+| SCEN-04 | Phase 2 | Complete |
 | IMAG-01 | Phase 1 | Complete |
 | IMAG-02 | Phase 3 | Pending |
 | IMAG-03 | Phase 3 | Pending |
@@ -124,7 +124,7 @@
 | VIDO-03 | Phase 3 | Pending |
 | VIDO-04 | Phase 3 | Pending |
 | ORCH-01 | Phase 1 | Complete |
-| ORCH-02 | Phase 2 | Pending |
+| ORCH-02 | Phase 2 | Complete |
 | ORCH-03 | Phase 3 | Pending |
 | ORCH-04 | Phase 1 | Complete |
 | RAG-01 | Phase 3 | Pending |
