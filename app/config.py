@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     music_dir: str = "static/music"
     font_path: str = "static/fonts/NotoSansDevanagari-Bold.ttf"
 
+    # Animation / AI Video
+    animation_quality: str = "kenburns"  # "kenburns" or "wan22"
+    ip_adapter_weight: float = 0.6
+    wan22_num_frames: int = 81
+
     # Workspace
     workspace_dir: str = "./workspace"
 
