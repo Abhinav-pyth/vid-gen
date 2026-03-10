@@ -1,0 +1,100 @@
+{
+  "name": "Hindi Video Generation Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-video",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://app:8000/api/projects",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "story_text", "value": "={{ $json.body.story_text }}" },
+            { "name": "audio_script", "value": "={{ $json.body.audio_script }}" },
+            { "name": "character_prefs", "value": "={{ $json.body.character_prefs }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-project",
+      "name": "Create Project",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "url": "=http://app:8000/api/projects/{{ $json.id }}/status",
+        "options": {}
+      },
+      "id": "poll-status",
+      "name": "Poll Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equals",
+              "value2": "completed"
+            }
+          ]
+        }
+      },
+      "id": "check-complete",
+      "name": "Check Complete",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "wait",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [910, 500]
+    },
+    {
+      "parameters": {
+        "url": "=http://app:8000/api/projects/{{ $json.id }}",
+        "options": {}
+      },
+      "id": "get-result",
+      "name": "Get Final Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1130, 200]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": { "main": [[{ "node": "Create Project", "type": "main", "index": 0 }]] },
+    "Create Project": { "main": [[{ "node": "Poll Status", "type": "main", "index": 0 }]] },
+    "Poll Status": { "main": [[{ "node": "Check Complete", "type": "main", "index": 0 }]] },
+    "Check Complete": {
+      "main": [
+        [{ "node": "Get Final Result", "type": "main", "index": 0 }],
+        [{ "node": "Wait 10s", "type": "main", "index": 0 }]
+      ]
+    },
+    "Wait 10s": { "main": [[{ "node": "Poll Status", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
