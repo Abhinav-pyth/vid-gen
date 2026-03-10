@@ -12,7 +12,7 @@
 - [x] **INPT-03**: User can specify character design preferences (style, attributes, appearance)
 - [ ] **INPT-04**: User can preview generated scenes and re-generate individual scenes before final render
 - [ ] **INPT-05**: User can see real-time progress feedback during the generation pipeline (SSE/WebSocket)
-- [ ] **INPT-06**: User can upload background music or select from bundled royalty-free tracks
+- [x] **INPT-06**: User can upload background music or select from bundled royalty-free tracks
 
 ### Scene Planning
 
@@ -36,10 +36,10 @@
 
 ### Audio
 
-- [ ] **AUDIO-01**: System generates Hindi narration from story text using local TTS (Coqui XTTS-v2/Kokoro)
-- [ ] **AUDIO-02**: Audio is split per-scene and scene animation duration matches audio segment length
-- [ ] **AUDIO-03**: Background music is mixed with narration, with volume ducking during speech
-- [ ] **AUDIO-04**: Hindi subtitles (Devanagari) are burned into video, synced with TTS timestamps
+- [x] **AUDIO-01**: System generates Hindi narration from story text using local TTS (Coqui XTTS-v2/Kokoro)
+- [x] **AUDIO-02**: Audio is split per-scene and scene animation duration matches audio segment length
+- [x] **AUDIO-03**: Background music is mixed with narration, with volume ducking during speech
+- [x] **AUDIO-04**: Hindi subtitles (Devanagari) are burned into video, synced with TTS timestamps
 
 ### Video Output
 
@@ -103,7 +103,7 @@
 | INPT-03 | Phase 1 | Complete |
 | INPT-04 | Phase 2 | Pending |
 | INPT-05 | Phase 2 | Pending |
-| INPT-06 | Phase 2 | Pending |
+| INPT-06 | Phase 2 | Complete |
 | SCEN-01 | Phase 1 | Complete |
 | SCEN-02 | Phase 1 | Complete |
 | SCEN-03 | Phase 1 | Complete |
@@ -115,10 +115,10 @@
 | ANIM-01 | Phase 1 | Complete |
 | ANIM-02 | Phase 3 | Pending |
 | ANIM-03 | Phase 3 | Pending |
-| AUDIO-01 | Phase 2 | Pending |
-| AUDIO-02 | Phase 2 | Pending |
-| AUDIO-03 | Phase 2 | Pending |
-| AUDIO-04 | Phase 2 | Pending |
+| AUDIO-01 | Phase 2 | Complete |
+| AUDIO-02 | Phase 2 | Complete |
+| AUDIO-03 | Phase 2 | Complete |
+| AUDIO-04 | Phase 2 | Complete |
 | VIDO-01 | Phase 1 | Complete |
 | VIDO-02 | Phase 1 | Complete |
 | VIDO-03 | Phase 3 | Pending |
