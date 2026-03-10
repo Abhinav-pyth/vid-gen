@@ -39,6 +39,7 @@ class ProjectCreate(BaseModel):
     story_text: str
     audio_script: Optional[str] = None
     character_prefs: Optional[CharacterPrefs] = None
+    animation_quality: Optional[str] = "kenburns"
 
 
 class ProjectResponse(BaseModel):

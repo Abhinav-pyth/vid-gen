@@ -8,6 +8,7 @@ from enum import Enum
 from typing import Optional
 
 from app.config import settings
+from app.services.comfyui import generate_wan22_video
 
 logger = logging.getLogger(__name__)
 
@@ -143,4 +144,72 @@ async def animate_scene(
         )
 
     logger.info("Animation saved to %s", output_path)
+    return output_path
+
+
+async def animate_scene_wan22(
+    image_path: str,
+    prompt: str,
+    output_path: str,
+    duration: float = 7.0,
+    num_frames: int = 81,
+    fps: int = 16,
+) -> str:
+    """Animate a scene using WAN 2.2 AI motion.
+
+    If the WAN 2.2 output is shorter than target duration, uses ffmpeg
+    to slow the clip to match.
+
+    Returns the path to the output video.
+    """
+    # Generate WAN 2.2 video
+    wan22_path = output_path + ".wan22.mp4"
+    await generate_wan22_video(
+        image_path=image_path,
+        prompt=prompt,
+        output_path=wan22_path,
+        num_frames=num_frames,
+    )
+
+    # Calculate WAN 2.2 output duration
+    wan22_duration = num_frames / fps
+
+    if wan22_duration >= duration:
+        # Trim to target duration
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", wan22_path,
+            "-t", str(duration),
+            "-c", "copy",
+            output_path,
+        ]
+    else:
+        # Slow down to match target duration
+        speed_factor = wan22_duration / duration
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", wan22_path,
+            "-filter:v", f"setpts={1/speed_factor}*PTS",
+            "-an",
+            output_path,
+        ]
+
+    logger.info("Adjusting WAN 2.2 clip to %.1fs (from %.1fs)", duration, wan22_duration)
+
+    process = await asyncio.create_subprocess_exec(
+        *cmd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+
+    if process.returncode != 0:
+        error_msg = stderr.decode() if stderr else "Unknown FFmpeg error"
+        raise RuntimeError(f"FFmpeg WAN 2.2 adjustment failed: {error_msg}")
+
+    # Clean up intermediate file
+    if os.path.exists(wan22_path):
+        os.remove(wan22_path)
+
+    logger.info("WAN 2.2 animation saved to %s", output_path)
     return output_path

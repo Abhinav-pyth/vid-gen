@@ -8,8 +8,9 @@ from typing import Optional
 from app.config import settings
 from app.models import JobStatus, get_project, update_project
 from app.services.scene_planner import plan_scenes
-from app.services.comfyui import generate_scene_image
-from app.services.animation import animate_scene
+from app.services.comfyui import generate_scene_image, generate_wan22_video
+from app.services.animation import animate_scene, animate_scene_wan22
+from app.services.character import generate_character_sheet, generate_consistent_image
 from app.services.video import compile_video
 from app.services.tts import TTSService
 from app.services.audio_mixer import mix_with_ducking, concatenate_audio
@@ -25,6 +26,7 @@ async def run_pipeline(
     audio_script: Optional[str] = None,
     character_prefs: Optional[dict] = None,
     db_path: Optional[str] = None,
+    animation_quality: Optional[str] = None,
 ) -> str:
     """Run the full video generation pipeline.
 
@@ -56,6 +58,22 @@ async def run_pipeline(
 
         logger.info("[%s] Planned %d scenes", project_id, scene_count)
 
+        # Resolve animation quality
+        if animation_quality is None:
+            animation_quality = settings.animation_quality
+
+        # Stage 1b: Character Sheet (if character_prefs provided)
+        character_ref_path = None
+        if character_prefs and character_prefs.get("description"):
+            logger.info("[%s] Generating character reference sheet", project_id)
+            broadcaster.emit(project_id, {"stage": "generating_character_sheet", "status": "generating", "progress": 10, "message": "Generating character sheet..."})
+            char_dir = os.path.join(workspace, project_id, "character")
+            os.makedirs(char_dir, exist_ok=True)
+            character_ref_path = await generate_character_sheet(
+                character_description=character_prefs["description"],
+                output_path=os.path.join(char_dir, "reference_sheet.png"),
+            )
+
         # Stage 2: Image Generation (ComfyUI GPU)
         logger.info("[%s] Stage 2: Image generation", project_id)
         update_project(project_id, {"status": JobStatus.GENERATING.value}, db_path)
@@ -65,13 +83,25 @@ async def run_pipeline(
             logger.info("[%s] Generating image for scene %d/%d", project_id, i, scene_count)
             update_project(project_id, {"current_scene": i}, db_path)
 
-            await generate_scene_image(
-                project_id=project_id,
-                scene_index=i,
-                sd_prompt=scene.get("sd_prompt", ""),
-                negative_prompt="ugly, blurry, low quality, deformed, nsfw",
-                seed=i * 1000 + 42,
-            )
+            if character_ref_path:
+                # Use IP-Adapter for character consistency
+                scene_dir = os.path.join(workspace, project_id, "scenes", f"scene_{i}")
+                os.makedirs(scene_dir, exist_ok=True)
+                await generate_consistent_image(
+                    prompt=scene.get("sd_prompt", ""),
+                    reference_image_path=character_ref_path,
+                    output_path=os.path.join(scene_dir, "base_image.png"),
+                    weight=settings.ip_adapter_weight,
+                    seed=i * 1000 + 42,
+                )
+            else:
+                await generate_scene_image(
+                    project_id=project_id,
+                    scene_index=i,
+                    sd_prompt=scene.get("sd_prompt", ""),
+                    negative_prompt="ugly, blurry, low quality, deformed, nsfw",
+                    seed=i * 1000 + 42,
+                )
 
         # Stage 3: Narration (TTS - before animation so audio drives duration)
         logger.info("[%s] Stage 3: Narrating", project_id)
@@ -103,11 +133,25 @@ async def run_pipeline(
         for i, dur in enumerate(scene_durations, start=1):
             logger.info("[%s] Animating scene %d/%d (%.1fs)", project_id, i, scene_count, dur)
             anim_duration = max(dur, 3.0)  # minimum 3s animation
-            await animate_scene(
-                project_id=project_id,
-                scene_index=i,
-                duration=anim_duration,
-            )
+
+            if animation_quality == "wan22":
+                broadcaster.emit(project_id, {"stage": "wan22_animating", "status": "animating", "progress": 50 + int(25 * i / scene_count), "message": f"AI animating scene {i}..."})
+                scene_dir = os.path.join(workspace, project_id, "scenes", f"scene_{i}")
+                image_path = os.path.join(scene_dir, "base_image.png")
+                output_path = os.path.join(scene_dir, "animation.mp4")
+                await animate_scene_wan22(
+                    image_path=image_path,
+                    prompt=scenes[i - 1].get("sd_prompt", ""),
+                    output_path=output_path,
+                    duration=anim_duration,
+                    num_frames=settings.wan22_num_frames,
+                )
+            else:
+                await animate_scene(
+                    project_id=project_id,
+                    scene_index=i,
+                    duration=anim_duration,
+                )
 
         # Stage 5: Audio Mixing
         logger.info("[%s] Stage 5: Mixing", project_id)
@@ -212,10 +256,11 @@ async def run_pipeline_background(
     audio_script: Optional[str] = None,
     character_prefs: Optional[dict] = None,
     db_path: Optional[str] = None,
+    animation_quality: Optional[str] = None,
 ) -> None:
     """Background wrapper for run_pipeline. Catches all exceptions to prevent task crashes."""
     try:
-        await run_pipeline(project_id, story_text, audio_script, character_prefs, db_path)
+        await run_pipeline(project_id, story_text, audio_script, character_prefs, db_path, animation_quality)
     except Exception:
         # Already logged and status updated in run_pipeline
         pass

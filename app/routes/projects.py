@@ -39,6 +39,7 @@ async def create_new_project(data: ProjectCreate):
         story_text=data.story_text,
         audio_script=data.audio_script,
         character_prefs=data.character_prefs.model_dump() if data.character_prefs else None,
+        animation_quality=data.animation_quality,
     ))
 
     return project
