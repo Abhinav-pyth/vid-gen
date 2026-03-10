@@ -48,8 +48,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md -- Audio pipeline services: Hindi TTS (kokoro-onnx), audio mixer (pydub), subtitles (pysubs2/ASS), music upload
-- [ ] 02-02-PLAN.md -- Scene preview/edit UI, SSE progress feedback, extended pipeline with audio stages
+- [x] 02-01-PLAN.md -- Audio pipeline services: Hindi TTS (kokoro-onnx), audio mixer (pydub), subtitles (pysubs2/ASS), music upload
+- [x] 02-02-PLAN.md -- Scene preview/edit UI, SSE progress feedback, extended pipeline with audio stages
 
 ### Phase 3: Advanced Animation + Polish
 **Goal**: Full-quality AI animation with character consistency, RAG-enriched cultural storytelling, and YouTube publishing workflow
@@ -61,11 +61,11 @@ Plans:
   3. RAG-retrieved cultural context (story templates, Hindi cultural references) enriches scene descriptions
   4. System generates a YouTube thumbnail from the best scene with Hindi title overlay and supports direct YouTube upload
   5. n8n MCP server exposes generation workflows as tools accessible by AI agents (Claude Desktop, etc.)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: WAN 2.2 animation and character consistency (IP-Adapter/ControlNet)
-- [ ] 03-02: RAG integration, YouTube publishing, and MCP server
+- [ ] 03-01-PLAN.md -- WAN 2.2 animation, IP-Adapter character consistency, quality toggle in pipeline
+- [ ] 03-02-PLAN.md -- RAG cultural knowledge base, YouTube publishing, n8n MCP server
 
 ## Progress
 
