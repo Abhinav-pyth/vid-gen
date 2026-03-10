@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     ollama_num_parallel: int = 1
     ollama_max_loaded_models: int = 1
 
+    # TTS / Audio
+    tts_model_path: str = "models/kokoro-v1.0.onnx"
+    tts_voices_path: str = "models/voices-v1.0.bin"
+    tts_voice: str = "hi_alpha"
+    tts_speed: float = 1.0
+    music_dir: str = "static/music"
+    font_path: str = "static/fonts/NotoSansDevanagari-Bold.ttf"
+
     # Workspace
     workspace_dir: str = "./workspace"
 

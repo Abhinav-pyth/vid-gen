@@ -11,5 +11,11 @@ numpy
 ffmpeg-python
 ollama
 pydantic-settings
+kokoro-onnx
+soundfile
+pydub
+audioop-lts
+pysubs2
+sse-starlette
 pytest
 pytest-asyncio
