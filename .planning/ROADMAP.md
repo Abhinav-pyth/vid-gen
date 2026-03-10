@@ -28,12 +28,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. System decomposes story into structured scenes with descriptions, character positions, and SD prompts via Ollama
   4. System generates images per scene via ComfyUI and applies Ken Burns pan/zoom animation
   5. System compiles animated scenes into a YouTube-compatible MP4 file (H.264, 1080p/720p, 30fps)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Infrastructure and service setup (Docker Compose, health checks, env config)
-- [ ] 01-02: Web UI input and Ollama scene planning pipeline
-- [ ] 01-03: Image generation, Ken Burns animation, and video compilation
+- [x] 01-01-PLAN.md -- Infrastructure and service setup (Docker Compose, health checks, env config)
+- [x] 01-02-PLAN.md -- Web UI input and Ollama scene planning pipeline
+- [x] 01-03-PLAN.md -- Image generation, Ken Burns animation, and video compilation
 
 ### Phase 2: Audio, Sync, and Interactive UI
 **Goal**: Videos have Hindi narration, subtitles, and background music; user can preview scenes, edit prompts, and monitor progress in real time
@@ -45,11 +45,11 @@ Plans:
   3. Background music plays under narration with automatic volume ducking during speech
   4. User can preview generated scenes, edit scene descriptions/prompts, and re-generate individual scenes before final render
   5. User sees real-time progress feedback (SSE/WebSocket) during the generation pipeline
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: Hindi TTS integration, audio-video sync, subtitles, and background music
-- [ ] 02-02: Scene preview/edit UI, progress feedback, and n8n workflow orchestration
+- [ ] 02-01-PLAN.md -- Audio pipeline services: Hindi TTS (kokoro-onnx), audio mixer (pydub), subtitles (pysubs2/ASS), music upload
+- [ ] 02-02-PLAN.md -- Scene preview/edit UI, SSE progress feedback, extended pipeline with audio stages
 
 ### Phase 3: Advanced Animation + Polish
 **Goal**: Full-quality AI animation with character consistency, RAG-enriched cultural storytelling, and YouTube publishing workflow
