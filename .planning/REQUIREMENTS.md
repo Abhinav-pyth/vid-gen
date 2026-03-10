@@ -24,15 +24,15 @@
 ### Image Generation
 
 - [x] **IMAG-01**: System generates character/scene images via ComfyUI + Stable Diffusion per scene
-- [ ] **IMAG-02**: Character consistency maintained across scenes using IP-Adapter/ControlNet reference images
-- [ ] **IMAG-03**: System generates a character reference sheet from user's character description
+- [x] **IMAG-02**: Character consistency maintained across scenes using IP-Adapter/ControlNet reference images
+- [x] **IMAG-03**: System generates a character reference sheet from user's character description
 - [x] **IMAG-04**: Generated images match Hindi cultural context (clothing, settings, festivals)
 
 ### Animation
 
 - [x] **ANIM-01**: System applies Ken Burns animation (pan/zoom) to generated images as baseline
-- [ ] **ANIM-02**: System generates full AI motion animation via WAN 2.2 image-to-video in ComfyUI
-- [ ] **ANIM-03**: User can choose animation quality level (Ken Burns draft vs WAN 2.2 full)
+- [x] **ANIM-02**: System generates full AI motion animation via WAN 2.2 image-to-video in ComfyUI
+- [x] **ANIM-03**: User can choose animation quality level (Ken Burns draft vs WAN 2.2 full)
 
 ### Audio
 
@@ -109,12 +109,12 @@
 | SCEN-03 | Phase 1 | Complete |
 | SCEN-04 | Phase 2 | Complete |
 | IMAG-01 | Phase 1 | Complete |
-| IMAG-02 | Phase 3 | Pending |
-| IMAG-03 | Phase 3 | Pending |
+| IMAG-02 | Phase 3 | Complete |
+| IMAG-03 | Phase 3 | Complete |
 | IMAG-04 | Phase 1 | Complete |
 | ANIM-01 | Phase 1 | Complete |
-| ANIM-02 | Phase 3 | Pending |
-| ANIM-03 | Phase 3 | Pending |
+| ANIM-02 | Phase 3 | Complete |
+| ANIM-03 | Phase 3 | Complete |
 | AUDIO-01 | Phase 2 | Complete |
 | AUDIO-02 | Phase 2 | Complete |
 | AUDIO-03 | Phase 2 | Complete |
