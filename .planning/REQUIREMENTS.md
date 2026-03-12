@@ -45,21 +45,21 @@
 
 - [x] **VIDO-01**: System compiles scenes into a single MP4 video (H.264 video, AAC audio) via FFmpeg
 - [x] **VIDO-02**: Output video is YouTube-compatible (1080p/720p, 30fps minimum)
-- [ ] **VIDO-03**: System supports direct YouTube upload via YouTube Data API v3
-- [ ] **VIDO-04**: System generates YouTube thumbnail from best scene with Hindi title overlay
+- [x] **VIDO-03**: System supports direct YouTube upload via YouTube Data API v3
+- [x] **VIDO-04**: System generates YouTube thumbnail from best scene with Hindi title overlay
 
 ### Orchestration
 
 - [x] **ORCH-01**: Local n8n instance orchestrates the multi-step generation pipeline
 - [x] **ORCH-02**: n8n workflows handle: scene planning → image gen → animation → audio → video compilation
-- [ ] **ORCH-03**: n8n MCP server exposes workflows as tools for AI agents (Claude Desktop, etc.)
+- [x] **ORCH-03**: n8n MCP server exposes workflows as tools for AI agents (Claude Desktop, etc.)
 - [x] **ORCH-04**: GPU VRAM is managed sequentially — only one GPU-heavy service runs at a time
 
 ### RAG & Data
 
-- [ ] **RAG-01**: Page-index vectorless database stores story templates and cultural references
-- [ ] **RAG-02**: RAG-retrieved context enhances Ollama scene descriptions with cultural detail
-- [ ] **RAG-03**: Knowledge base grows over time as users create more content
+- [x] **RAG-01**: Page-index vectorless database stores story templates and cultural references
+- [x] **RAG-02**: RAG-retrieved context enhances Ollama scene descriptions with cultural detail
+- [x] **RAG-03**: Knowledge base grows over time as users create more content
 
 ### Infrastructure
 
@@ -121,15 +121,15 @@
 | AUDIO-04 | Phase 2 | Complete |
 | VIDO-01 | Phase 1 | Complete |
 | VIDO-02 | Phase 1 | Complete |
-| VIDO-03 | Phase 3 | Pending |
-| VIDO-04 | Phase 3 | Pending |
+| VIDO-03 | Phase 3 | Complete |
+| VIDO-04 | Phase 3 | Complete |
 | ORCH-01 | Phase 1 | Complete |
 | ORCH-02 | Phase 2 | Complete |
-| ORCH-03 | Phase 3 | Pending |
+| ORCH-03 | Phase 3 | Complete |
 | ORCH-04 | Phase 1 | Complete |
-| RAG-01 | Phase 3 | Pending |
-| RAG-02 | Phase 3 | Pending |
-| RAG-03 | Phase 3 | Pending |
+| RAG-01 | Phase 3 | Complete |
+| RAG-02 | Phase 3 | Complete |
+| RAG-03 | Phase 3 | Complete |
 | INFR-01 | Phase 1 | Complete |
 | INFR-02 | Phase 1 | Complete |
 | INFR-03 | Phase 1 | Complete |
