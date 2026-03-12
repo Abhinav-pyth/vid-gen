@@ -17,6 +17,7 @@ from app.services.audio_mixer import mix_with_ducking, concatenate_audio
 from app.services.subtitles import create_subtitles, SubtitleSegment, burn_subtitles
 from app.services.progress import broadcaster
 from app.services.rag import init_rag_db, store_generated_scene
+from app.services.youtube import generate_thumbnail, get_youtube_service, upload_video, set_thumbnail
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ async def run_pipeline(
     character_prefs: Optional[dict] = None,
     db_path: Optional[str] = None,
     animation_quality: Optional[str] = None,
+    youtube_upload: bool = False,
 ) -> str:
     """Run the full video generation pipeline.
 
@@ -215,6 +217,47 @@ async def run_pipeline(
         except Exception as e:
             logger.warning("[%s] RAG scene storage failed (non-fatal): %s", project_id, e)
 
+        # Optional YouTube upload
+        video_id = None
+        if youtube_upload and settings.youtube_enabled and settings.youtube_client_secrets:
+            try:
+                broadcaster.emit(project_id, {"stage": "youtube_uploading", "status": "uploading", "progress": 92, "message": "Uploading to YouTube..."})
+                logger.info("[%s] Uploading to YouTube", project_id)
+
+                # Generate thumbnail from first scene image
+                scene_1_dir = os.path.join(workspace, project_id, "scenes", "scene_1")
+                first_image = os.path.join(scene_1_dir, "base_image.png")
+                if not os.path.exists(first_image):
+                    # Fallback to any image in scene_1 directory
+                    first_image = os.path.join(workspace, project_id, "images", "scene_0.png")
+
+                thumb_path = os.path.join(workspace, project_id, "output", "thumbnail.jpg")
+                if os.path.exists(first_image):
+                    generate_thumbnail(first_image, story_text[:50], thumb_path)
+
+                # Upload video
+                yt_service = get_youtube_service(
+                    settings.youtube_client_secrets,
+                    settings.youtube_token_path,
+                )
+                video_id = upload_video(
+                    yt_service,
+                    file_path=subtitled_path,
+                    title=story_text[:100],
+                    description=f"Generated Hindi animated video\n\n{story_text[:500]}",
+                    privacy="private",
+                )
+
+                # Set thumbnail if generated
+                if os.path.exists(thumb_path):
+                    set_thumbnail(yt_service, video_id, thumb_path)
+
+                logger.info("[%s] YouTube upload complete: https://youtube.com/watch?v=%s", project_id, video_id)
+                broadcaster.emit(project_id, {"stage": "youtube_complete", "status": "uploaded", "progress": 98, "message": f"Uploaded: https://youtube.com/watch?v={video_id}"})
+
+            except Exception as e:
+                logger.warning("[%s] YouTube upload failed (non-fatal): %s", project_id, e)
+
         # Done
         update_project(project_id, {
             "status": JobStatus.COMPLETED.value,
@@ -272,10 +315,11 @@ async def run_pipeline_background(
     character_prefs: Optional[dict] = None,
     db_path: Optional[str] = None,
     animation_quality: Optional[str] = None,
+    youtube_upload: bool = False,
 ) -> None:
     """Background wrapper for run_pipeline. Catches all exceptions to prevent task crashes."""
     try:
-        await run_pipeline(project_id, story_text, audio_script, character_prefs, db_path, animation_quality)
+        await run_pipeline(project_id, story_text, audio_script, character_prefs, db_path, animation_quality, youtube_upload)
     except Exception:
         # Already logged and status updated in run_pipeline
         pass

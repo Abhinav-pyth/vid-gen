@@ -40,6 +40,7 @@ class ProjectCreate(BaseModel):
     audio_script: Optional[str] = None
     character_prefs: Optional[CharacterPrefs] = None
     animation_quality: Optional[str] = "kenburns"
+    youtube_upload: Optional[bool] = False
 
 
 class ProjectResponse(BaseModel):
