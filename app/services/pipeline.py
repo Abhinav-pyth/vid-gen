@@ -16,6 +16,7 @@ from app.services.tts import TTSService
 from app.services.audio_mixer import mix_with_ducking, concatenate_audio
 from app.services.subtitles import create_subtitles, SubtitleSegment, burn_subtitles
 from app.services.progress import broadcaster
+from app.services.rag import init_rag_db, store_generated_scene
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,12 @@ async def run_pipeline(
     workspace = settings.workspace_dir
 
     try:
+        # Initialize RAG knowledge base (idempotent)
+        try:
+            init_rag_db(settings.rag_db_path)
+        except Exception as e:
+            logger.warning("[%s] RAG init failed (non-fatal): %s", project_id, e)
+
         # Stage 1: Scene Planning (Ollama GPU)
         logger.info("[%s] Stage 1: Scene planning", project_id)
         update_project(project_id, {"status": JobStatus.PLANNING.value}, db_path)
@@ -199,6 +206,14 @@ async def run_pipeline(
         # Burn subtitles into video
         subtitled_path = os.path.join(workspace, project_id, "output", "final_subtitled.mp4")
         burn_subtitles(output_path, ass_path, subtitled_path)
+
+        # Store generated scenes into RAG knowledge base for future use
+        try:
+            for scene in scenes:
+                store_generated_scene(settings.rag_db_path, scene)
+            logger.info("[%s] Stored %d scenes into RAG knowledge base", project_id, len(scenes))
+        except Exception as e:
+            logger.warning("[%s] RAG scene storage failed (non-fatal): %s", project_id, e)
 
         # Done
         update_project(project_id, {

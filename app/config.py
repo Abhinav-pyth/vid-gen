@@ -39,6 +39,15 @@ class Settings(BaseSettings):
     ip_adapter_weight: float = 0.6
     wan22_num_frames: int = 81
 
+    # RAG Knowledge Base
+    rag_db_path: str = "./data/rag_knowledge.db"
+    rag_enabled: bool = True
+
+    # YouTube
+    youtube_client_secrets: str = ""
+    youtube_token_path: str = "./data/youtube_token.json"
+    youtube_enabled: bool = False
+
     # Workspace
     workspace_dir: str = "./workspace"
 

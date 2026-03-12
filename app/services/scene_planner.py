@@ -7,6 +7,7 @@ from typing import Any, Optional
 import httpx
 
 from app.config import settings
+from app.services.rag import init_rag_db, search_cultural_context
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +134,24 @@ async def plan_scenes(
     model_name = model or settings.ollama_model
 
     user_prompt = _build_user_prompt(story_text, audio_script, character_prefs)
+
+    # RAG context injection: enrich prompt with cultural knowledge
+    if settings.rag_enabled:
+        try:
+            init_rag_db(settings.rag_db_path)
+            # Extract meaningful words and join with OR for FTS5 partial matching
+            words = [w for w in story_text[:200].split() if len(w) > 2]
+            key_terms = " OR ".join(words) if words else story_text[:200]
+            rag_results = search_cultural_context(settings.rag_db_path, key_terms, limit=5)
+            if rag_results:
+                context_lines = []
+                for r in rag_results:
+                    context_lines.append(f"- {r['title']}: {r['content']}")
+                rag_block = "\n\nCultural context for reference:\n" + "\n".join(context_lines)
+                user_prompt = rag_block + "\n\n" + user_prompt
+                logger.info("Injected %d RAG context entries into prompt", len(rag_results))
+        except Exception as e:
+            logger.warning("RAG context injection failed (non-fatal): %s", e)
 
     max_attempts = 3
     last_error = None
