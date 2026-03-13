@@ -10,7 +10,7 @@ async def test_root():
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get("/")
     assert response.status_code == 200
-    assert response.json()["status"] == "running"
+    assert "Hindi Animated Video Generator" in response.text
 
 
 @pytest.mark.asyncio

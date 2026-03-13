@@ -98,7 +98,7 @@ def create_project(data: ProjectCreate, db_path: Optional[str] = None) -> Projec
     now = datetime.now(timezone.utc).isoformat()
     char_prefs_json = None
     if data.character_prefs:
-        char_prefs_json = data.character_prefs.model_dump_json()
+        char_prefs_json = json.dumps(data.character_prefs.model_dump())
 
     conn = sqlite3.connect(path)
     try:

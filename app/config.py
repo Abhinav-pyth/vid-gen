@@ -8,11 +8,11 @@ class Settings(BaseSettings):
     debug: bool = False
 
     # Service URLs
-    ollama_url: str = "http://localhost:11434"
+    ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5"
-    ollama_timeout: int = 300
-    comfyui_url: str = "http://localhost:8188"
-    n8n_url: str = "http://localhost:5678"
+    ollama_timeout: int = 600
+    comfyui_url: str = "http://127.0.0.1:8188"
+    n8n_url: str = "http://127.0.0.1:5678"
 
     # Database
     database_path: str = "./data/projects.db"
