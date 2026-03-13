@@ -9,8 +9,8 @@ class Settings(BaseSettings):
 
     # Service URLs
     ollama_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen3"
-    ollama_timeout: int = 120
+    ollama_model: str = "qwen2.5"
+    ollama_timeout: int = 300
     comfyui_url: str = "http://localhost:8188"
     n8n_url: str = "http://localhost:5678"
 

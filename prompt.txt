@@ -1,0 +1,52 @@
+**Prompt for AI Development:**
+
+---
+
+**Project Title:** Development of a Local AI-Powered Web Application for Animated YouTube Video Generation
+
+**Objective:** Create a web application that utilizes a local n8n MCP server and implements Retrieval-Augmented Generation (RAG) with a page-index vectorless database. The application will generate animated YouTube videos based on user-provided stories and audio in Hindi.
+
+**Requirements:**
+
+1. **Environment Setup:**
+   - Deploy a local n8n MCP server for workflow automation.
+   - Set up a page-index vectorless database for efficient data retrieval.
+
+2. **User Input:**
+   - Input fields for the user to provide:
+     - Story text (in Hindi)
+     - Audio script (in Hindi)
+     - Character design preferences (e.g., style, attributes)
+   
+3. **AI Components:**
+   - Integrate Ollama locally to utilize AI capabilities for generating:
+     - Animated character images based on user inputs.
+     - Animated video sequences that align with the provided story.
+     - Text-to-speech functionality for audio in Hindi.
+
+4. **Workflow Automation:**
+   - Design workflows in n8n to:
+     - Process user input and trigger character generation.
+     - Generate animated content and synchronize it with the audio.
+     - Compile the final video output for YouTube compatibility.
+
+5. **Output Specifications:**
+   - Ensure the final output is an animated video file suitable for YouTube.
+   - Include features for exporting or directly uploading to a YouTube channel.
+
+6. **User Interface:**
+   - Create a user-friendly interface for easy navigation and input submission.
+   - Provide visual feedback during the video generation process.
+   - Incorporate options for users to preview and edit their inputs before finalizing the video.
+
+7. **Testing and Validation:**
+   - Implement testing scenarios to ensure the application performs as intended.
+   - Validate the output for quality, coherence, and adherence to user specifications.
+
+8. **Documentation:**
+   - Develop comprehensive documentation for users on how to utilize the application.
+   - Include troubleshooting tips and FAQs.
+
+**End Goal:** Deliver a fully functional local web application that allows users to create customized animated YouTube videos in Hindi, enhancing the storytelling experience through AI-driven animations and audio. 
+
+---

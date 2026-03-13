@@ -175,7 +175,7 @@ async def plan_scenes(
             attempt + 1, max_attempts, temperature,
         )
 
-        async with httpx.AsyncClient(timeout=settings.ollama_timeout) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(settings.ollama_timeout, read=settings.ollama_timeout)) as client:
             response = await client.post(
                 f"{base_url}/api/generate",
                 json=payload,
